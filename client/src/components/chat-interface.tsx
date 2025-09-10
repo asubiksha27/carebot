@@ -73,6 +73,7 @@ export default function ChatInterface({ isOpen, onClose }: ChatInterfaceProps) {
       setMessage("");
     },
     onError: (error: Error) => {
+      console.error("Chat error:", error);
       toast({
         title: "Failed to send message",
         description: error.message,
@@ -83,12 +84,14 @@ export default function ChatInterface({ isOpen, onClose }: ChatInterfaceProps) {
 
   // Initialize session when chat opens
   useEffect(() => {
-    if (isOpen && !currentSessionId && sessions.length === 0) {
-      createSessionMutation.mutate();
-    } else if (isOpen && sessions.length > 0 && !currentSessionId) {
-      setCurrentSessionId(sessions[0].id);
+    if (isOpen && !currentSessionId) {
+      if (sessions.length === 0) {
+        createSessionMutation.mutate();
+      } else {
+        setCurrentSessionId(sessions[0].id);
+      }
     }
-  }, [isOpen, sessions, currentSessionId]);
+  }, [isOpen, sessions.length]);
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -97,7 +100,7 @@ export default function ChatInterface({ isOpen, onClose }: ChatInterfaceProps) {
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
+    if (!message.trim() || sendMessageMutation.isPending) return;
     
     if (!currentSessionId) {
       createSessionMutation.mutate();

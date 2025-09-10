@@ -93,73 +93,101 @@ function generateRecommendations(data: { age: number; bmi: number; glucose: numb
 function generateChatResponse(message: string): string {
   const msg = message.toLowerCase();
   
-  // Symptoms and signs
+  // Specific food questions
+  if (msg.includes('what can i eat') || msg.includes('what should i eat') || msg.includes('foods to eat')) {
+    return 'For diabetes-friendly eating, focus on: 🥗 Non-starchy vegetables (spinach, broccoli, peppers, cucumber), 🐟 Lean proteins (fish, chicken, beans, tofu), 🌾 Whole grains (quinoa, brown rice, oats), 🥑 Healthy fats (avocado, nuts, olive oil), 🍎 Fresh fruits (berries, apples, citrus), and 🥛 Low-fat dairy. Aim to fill half your plate with vegetables, one quarter with lean protein, and one quarter with whole grains.';
+  }
+  
+  if (msg.includes('avoid') || msg.includes('bad food') || msg.includes('foods to avoid')) {
+    return 'Foods to limit or avoid: 🚫 Sugary drinks (soda, fruit juice, sweet tea), 🍰 Refined carbs (white bread, pastries, cookies), 🍟 Fried foods, 🥓 Processed meats (bacon, sausage), 🧀 High-fat dairy products, 🍬 Sweets and candy, 🥫 Canned foods with added sugar, and 🍕 Fast food. These can cause blood sugar spikes and contribute to weight gain.';
+  }
+  
+  if (msg.includes('carb') || msg.includes('carbohydrate')) {
+    return 'Choose complex carbohydrates over simple ones: ✅ GOOD: Whole grains (brown rice, quinoa, oats), legumes (beans, lentils), vegetables, and fruits with fiber. ❌ LIMIT: White bread, white rice, pasta, sugary cereals, and processed snacks. Count carbs per meal: aim for 45-60g per meal for women, 60-75g for men. Spread carbs throughout the day for better blood sugar control.';
+  }
+  
+  if (msg.includes('fruit') || msg.includes('sugar in fruit')) {
+    return 'Fruits are healthy for diabetics when eaten in moderation! 🍓 Best choices: Berries (blueberries, strawberries), 🍎 apples, 🍊 citrus fruits, 🍑 cherries. 🥭 Moderate: Bananas, grapes, mangoes (smaller portions). The fiber in whole fruits helps slow sugar absorption. Aim for 2-3 servings daily. Avoid fruit juices and dried fruits which are high in concentrated sugars.';
+  }
+  
+  if (msg.includes('meal plan') || msg.includes('meal timing') || msg.includes('when to eat')) {
+    return 'Meal timing tips: 🕘 Eat every 3-4 hours to maintain stable blood sugar, 🥞 Don\'t skip breakfast, 🍽️ Keep portions consistent, 🌙 Have your last meal 2-3 hours before bed. Consider: Breakfast with protein and fiber, balanced lunch and dinner, and healthy snacks if needed. Regular timing helps your body process insulin more effectively.';
+  }
+  
+  // Lifestyle and habits
+  if (msg.includes('lifestyle') || msg.includes('habits') || msg.includes('daily routine')) {
+    return 'Healthy lifestyle habits for diabetes: 💤 Get 7-9 hours of sleep nightly, 🚭 Don\'t smoke, 🍷 Limit alcohol (max 1 drink/day for women, 2 for men), 💧 Stay hydrated with water, 🧘 Manage stress through meditation or hobbies, 📅 Keep regular meal and medication schedules, 🏃 Stay active daily, and 🩺 Regular health check-ups. Small consistent changes make big differences!';
+  }
+  
+  if (msg.includes('snack') || msg.includes('between meals')) {
+    return 'Smart snack ideas: 🥜 Mixed nuts (small handful), 🍎 Apple with peanut butter, 🥒 Vegetables with hummus, 🧀 Low-fat cheese with whole grain crackers, 🥤 Greek yogurt with berries, 🥚 Hard-boiled egg, or 🥕 Baby carrots. Keep snacks under 15-20g carbs and include protein or healthy fat to prevent blood sugar spikes.';
+  }
+  
+  // Enhanced original responses
   if (msg.includes('symptom') || msg.includes('signs') || msg.includes('warning')) {
-    return 'Common diabetes symptoms include frequent urination (especially at night), increased thirst, unexplained weight loss, extreme fatigue, blurred vision, slow-healing cuts or wounds, frequent infections, and tingling in hands or feet. Type 1 symptoms often develop quickly, while Type 2 symptoms may develop gradually. If you experience multiple symptoms, consult a healthcare provider promptly.';
+    return '⚠️ Common diabetes symptoms include: Frequent urination (especially at night), increased thirst, unexplained weight loss, extreme fatigue, blurred vision, slow-healing cuts, frequent infections, and tingling in hands/feet. Type 1 symptoms develop quickly, Type 2 symptoms develop gradually. If you experience multiple symptoms, consult a healthcare provider promptly. Early detection is key!';
   }
   
-  // Diet and nutrition
   if (msg.includes('diet') || msg.includes('food') || msg.includes('eat') || msg.includes('nutrition')) {
-    return 'A diabetes-friendly diet should focus on: complex carbohydrates (whole grains, legumes), lean proteins (fish, poultry, tofu), healthy fats (nuts, olive oil, avocado), and plenty of non-starchy vegetables. Limit refined sugars, processed foods, sugary beverages, and white bread/rice. Consider the plate method: 1/2 plate vegetables, 1/4 lean protein, 1/4 complex carbs. Regular meal timing also helps maintain stable blood sugar.';
+    return '🍽️ Diabetes-friendly eating: Focus on complex carbs (whole grains, legumes), lean proteins (fish, poultry, tofu), healthy fats (nuts, olive oil, avocado), and lots of non-starchy vegetables. Use the plate method: 1/2 plate vegetables, 1/4 lean protein, 1/4 complex carbs. Limit refined sugars, processed foods, and sugary drinks. Regular meal timing helps maintain stable blood sugar levels.';
   }
   
-  // Exercise and physical activity
   if (msg.includes('exercise') || msg.includes('physical activity') || msg.includes('workout') || msg.includes('fitness')) {
-    return 'Regular exercise is crucial for diabetes prevention and management. Aim for 150 minutes of moderate aerobic activity weekly (like brisk walking, swimming, cycling) plus 2+ strength training sessions. Exercise improves insulin sensitivity, helps control weight, and lowers blood glucose. Start gradually if you\'re new to exercise, and always consult your doctor before beginning a new fitness program.';
+    return '🏃‍♀️ Exercise is crucial for diabetes management! Aim for: 150 minutes moderate aerobic activity weekly (brisk walking, swimming, cycling) + 2+ strength training sessions. Exercise improves insulin sensitivity, helps control weight, and lowers blood glucose. Start gradually, monitor blood sugar before/after exercise, and consult your doctor before beginning new programs.';
   }
   
-  // Risk factors
   if (msg.includes('risk factor') || msg.includes('causes') || msg.includes('who gets diabetes')) {
-    return 'Diabetes risk factors include: family history, age 45+, obesity/overweight, physical inactivity, high blood pressure, abnormal cholesterol, previous gestational diabetes, PCOS, prediabetes, and certain ethnicities (African American, Hispanic, Native American, Asian American). While you can\'t change genetics or age, lifestyle factors like weight, diet, and exercise are modifiable.';
+    return '⚡ Diabetes risk factors: Family history, age 45+, obesity/overweight, physical inactivity, high blood pressure, abnormal cholesterol, previous gestational diabetes, PCOS, prediabetes, and certain ethnicities. While genetics and age can\'t be changed, lifestyle factors like weight, diet, and exercise are completely modifiable!';
   }
   
-  // Prevention
-  if (msg.includes('prevention') || msg.includes('prevent') || msg.includes('avoid')) {
-    return 'Type 2 diabetes is largely preventable through: maintaining healthy weight, regular physical activity, balanced diet with limited processed foods, not smoking, moderate alcohol consumption, stress management, adequate sleep (7-9 hours), and regular health screenings. The Diabetes Prevention Program showed that lifestyle changes can reduce diabetes risk by 58%.';
+  if (msg.includes('prevention') || msg.includes('prevent') || msg.includes('avoid diabetes')) {
+    return '🛡️ Type 2 diabetes prevention: Maintain healthy weight, stay physically active, eat balanced diet with limited processed foods, don\'t smoke, moderate alcohol consumption, manage stress, get adequate sleep (7-9 hours), and have regular health screenings. The Diabetes Prevention Program showed lifestyle changes can reduce diabetes risk by 58%!';
   }
   
-  // Blood sugar/glucose
   if (msg.includes('blood sugar') || msg.includes('glucose') || msg.includes('a1c')) {
-    return 'Normal blood glucose levels: Fasting 70-100 mg/dL, 2 hours after eating <140 mg/dL. Prediabetes: Fasting 100-125 mg/dL, 2-hour 140-199 mg/dL. Diabetes: Fasting ≥126 mg/dL or 2-hour ≥200 mg/dL. A1C normal <5.7%, prediabetes 5.7-6.4%, diabetes ≥6.5%. Regular monitoring helps track progress and catch problems early.';
+    return '📊 Blood glucose targets: Fasting 70-100 mg/dL, 2 hours after eating <140 mg/dL. Prediabetes: Fasting 100-125 mg/dL, 2-hour 140-199 mg/dL. Diabetes: Fasting ≥126 mg/dL or 2-hour ≥200 mg/dL. A1C targets: Normal <5.7%, prediabetes 5.7-6.4%, diabetes ≥6.5%. Regular monitoring helps track progress and catch problems early.';
   }
   
-  // Types of diabetes
-  if (msg.includes('type 1') || msg.includes('type 2') || msg.includes('difference')) {
-    return 'Type 1 diabetes is autoimmune - the body attacks insulin-producing cells. It usually starts in childhood/young adults and always requires insulin. Type 2 diabetes involves insulin resistance and is more common (90-95% of cases). It often develops in adults, is linked to lifestyle factors, and can sometimes be managed with diet/exercise alone. Gestational diabetes occurs during pregnancy.';
+  if (msg.includes('type 1') || msg.includes('type 2') || msg.includes('difference') || msg.includes('types')) {
+    return '🔬 Diabetes types: Type 1 is autoimmune - body attacks insulin-producing cells. Usually starts young, always requires insulin. Type 2 involves insulin resistance, affects 90-95% of cases, often develops in adults, linked to lifestyle factors, sometimes managed with diet/exercise alone. Gestational diabetes occurs during pregnancy.';
   }
   
-  // Complications
   if (msg.includes('complication') || msg.includes('damage') || msg.includes('problems')) {
-    return 'Diabetes complications can include cardiovascular disease, stroke, kidney disease (nephropathy), eye problems (retinopathy), nerve damage (neuropathy), foot problems, skin conditions, and increased infection risk. However, good blood sugar control (A1C <7% for most adults), blood pressure management, cholesterol control, and regular medical care can significantly prevent or delay these complications.';
+    return '⚕️ Diabetes complications: Cardiovascular disease, stroke, kidney disease, eye problems, nerve damage, foot problems, skin conditions, increased infections. GOOD NEWS: Proper blood sugar control (A1C <7%), blood pressure management, cholesterol control, and regular medical care can significantly prevent or delay these complications!';
   }
   
-  // Medication
   if (msg.includes('medication') || msg.includes('insulin') || msg.includes('treatment')) {
-    return 'Diabetes medications include: Metformin (first-line for Type 2), insulin (essential for Type 1, sometimes needed for Type 2), SGLT2 inhibitors, GLP-1 agonists, and others. Treatment is individualized based on type of diabetes, blood sugar control, other health conditions, and lifestyle factors. Always work with your healthcare provider to determine the best treatment plan for you.';
+    return '💊 Diabetes medications: Metformin (first-line for Type 2), insulin (essential for Type 1, sometimes Type 2), SGLT2 inhibitors, GLP-1 agonists, and others. Treatment is personalized based on diabetes type, blood sugar control, other health conditions, and lifestyle. Always work with your healthcare provider for the best treatment plan.';
   }
   
-  // Monitoring
   if (msg.includes('monitor') || msg.includes('test') || msg.includes('check')) {
-    return 'Blood sugar monitoring varies by treatment type. Those on insulin may check 4+ times daily, while others might check less frequently. Continuous glucose monitors (CGMs) provide real-time data. Regular A1C tests (every 3-6 months) show average blood sugar over 2-3 months. Also monitor blood pressure, cholesterol, kidney function, eye health, and foot health regularly.';
+    return '📱 Monitoring guidelines: Blood sugar checking varies by treatment - insulin users may check 4+ times daily. Continuous glucose monitors provide real-time data. A1C tests every 3-6 months show average blood sugar over 2-3 months. Also monitor blood pressure, cholesterol, kidney function, eye health, and foot health regularly.';
   }
   
-  // Pregnancy
   if (msg.includes('pregnancy') || msg.includes('gestational')) {
-    return 'Gestational diabetes develops during pregnancy and usually resolves after delivery, but increases future Type 2 diabetes risk. Pre-existing diabetes requires careful management during pregnancy with tight blood sugar control. If planning pregnancy with diabetes, optimize control beforehand and work closely with healthcare providers throughout pregnancy.';
+    return '🤱 Pregnancy and diabetes: Gestational diabetes develops during pregnancy, usually resolves after delivery but increases future Type 2 risk. Pre-existing diabetes needs careful management with tight blood sugar control. If planning pregnancy with diabetes, optimize control beforehand and work closely with healthcare providers.';
   }
   
-  // Weight management
   if (msg.includes('weight') || msg.includes('obesity') || msg.includes('bmi')) {
-    return 'Weight management is crucial for diabetes prevention and control. Even modest weight loss (5-10% of body weight) can significantly improve blood sugar, blood pressure, and cholesterol. Focus on sustainable changes: balanced nutrition, portion control, regular physical activity, and behavioral strategies rather than quick fixes or extreme diets.';
+    return '⚖️ Weight management is crucial! Even modest weight loss (5-10% of body weight) significantly improves blood sugar, blood pressure, and cholesterol. Focus on sustainable changes: balanced nutrition, portion control, regular physical activity, and behavioral strategies rather than quick fixes or extreme diets.';
   }
   
-  // Stress management
   if (msg.includes('stress') || msg.includes('mental health') || msg.includes('depression')) {
-    return 'Stress can raise blood sugar levels and make diabetes management harder. Effective stress management includes regular exercise, adequate sleep, relaxation techniques (meditation, deep breathing), social support, and professional counseling when needed. Depression is more common in people with diabetes, so mental health care is an important part of overall diabetes management.';
+    return '🧘 Stress affects blood sugar! Effective stress management: regular exercise, adequate sleep, relaxation techniques (meditation, deep breathing), social support, professional counseling when needed. Depression is more common with diabetes, so mental health care is an important part of overall diabetes management.';
+  }
+  
+  // Water and hydration
+  if (msg.includes('water') || msg.includes('drink') || msg.includes('hydration')) {
+    return '💧 Stay hydrated! Water is the best choice - aim for 8-10 glasses daily. Other good options: unsweetened tea, sparkling water, low-fat milk. AVOID: Regular soda, fruit juices, sports drinks, energy drinks, and sweet tea. These can cause dangerous blood sugar spikes. If you want flavor, try water with lemon, cucumber, or mint!';
+  }
+  
+  // Sleep and diabetes
+  if (msg.includes('sleep') || msg.includes('tired') || msg.includes('fatigue')) {
+    return '😴 Quality sleep is essential! Poor sleep can raise blood sugar and increase insulin resistance. Tips: 7-9 hours nightly, consistent bedtime, cool dark room, no screens 1 hour before bed, avoid large meals close to bedtime. Sleep apnea is common with diabetes - talk to your doctor if you snore or feel tired despite adequate sleep.';
   }
   
   // Default comprehensive response
-  return 'I\'m here to help with any diabetes-related questions! I can provide information about symptoms, prevention strategies, diet and nutrition, exercise recommendations, risk factors, blood sugar management, types of diabetes, complications, and general health advice. Please feel free to ask about any specific aspect of diabetes that interests or concerns you.';
+  return '🏥 I\'m your diabetes health assistant! I can help with: 🍎 Diet and nutrition advice, 🏃 Exercise recommendations, 💊 Medication information, 📊 Blood sugar management, ⚕️ Symptoms and complications, 🛡️ Prevention strategies, and 💡 Lifestyle tips. Ask me anything about diabetes - I\'m here to help you manage your health! What specific topic interests you?';
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
