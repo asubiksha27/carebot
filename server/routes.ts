@@ -173,9 +173,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const validatedData = insertAssessmentSchema.parse(req.body);
-      const riskScore = calculateRiskScore(validatedData);
+      const assessmentData = {
+        age: validatedData.age,
+        bmi: parseFloat(validatedData.bmi.toString()),
+        glucose: validatedData.glucose,
+        insulin: parseFloat(validatedData.insulin.toString())
+      };
+      const riskScore = calculateRiskScore(assessmentData);
       const riskLevel = getRiskLevel(riskScore);
-      const recommendations = generateRecommendations(validatedData, riskScore);
+      const recommendations = generateRecommendations(assessmentData, riskScore);
 
       const assessment = await storage.createAssessment({
         ...validatedData,

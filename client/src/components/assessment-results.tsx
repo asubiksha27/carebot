@@ -106,7 +106,7 @@ export default function AssessmentResults({ isOpen, onClose, assessment }: Asses
               Personalized Recommendations
             </h4>
             <div className="space-y-3" data-testid="recommendations-list">
-              {assessment.recommendations.map((recommendation, index) => {
+              {assessment.recommendations?.map((recommendation, index) => {
                 const getIcon = (rec: string) => {
                   if (rec.toLowerCase().includes('diet') || rec.toLowerCase().includes('food') || rec.toLowerCase().includes('nutrition')) {
                     return <Apple className="h-4 w-4 text-secondary" />;

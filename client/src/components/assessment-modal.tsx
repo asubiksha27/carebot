@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Assessment } from "@shared/schema";
-import AssessmentResults from "./assessment-results";
+import AssessmentResults from "@/components/assessment-results";
 
 interface AssessmentModalProps {
   isOpen: boolean;
