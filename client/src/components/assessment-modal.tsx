@@ -31,9 +31,9 @@ export default function AssessmentModal({ isOpen, onClose }: AssessmentModalProp
     mutationFn: async (data: any) => {
       const res = await apiRequest("POST", "/api/assessments", {
         age: parseInt(data.age),
-        bmi: parseFloat(data.bmi),
+        bmi: data.bmi,
         glucose: parseInt(data.glucose),
-        insulin: parseFloat(data.insulin),
+        insulin: data.insulin,
       });
       return await res.json();
     },
