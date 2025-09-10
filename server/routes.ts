@@ -91,103 +91,142 @@ function generateRecommendations(data: { age: number; bmi: number; glucose: numb
 }
 
 function generateChatResponse(message: string): string {
-  const msg = message.toLowerCase();
+  const msg = message.toLowerCase().trim();
+  console.log('Processing chat message:', msg);
   
-  // Specific food questions
-  if (msg.includes('what can i eat') || msg.includes('what should i eat') || msg.includes('foods to eat')) {
-    return 'For diabetes-friendly eating, focus on: 🥗 Non-starchy vegetables (spinach, broccoli, peppers, cucumber), 🐟 Lean proteins (fish, chicken, beans, tofu), 🌾 Whole grains (quinoa, brown rice, oats), 🥑 Healthy fats (avocado, nuts, olive oil), 🍎 Fresh fruits (berries, apples, citrus), and 🥛 Low-fat dairy. Aim to fill half your plate with vegetables, one quarter with lean protein, and one quarter with whole grains.';
+  // Helper function to check multiple patterns
+  const matchesAny = (patterns: string[]) => patterns.some(pattern => msg.includes(pattern));
+  
+  // Greetings and basic interactions
+  if (matchesAny(['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening'])) {
+    return '👋 Hello! I\'m your diabetes health assistant. I can help you with questions about diabetes prevention, diet, exercise, symptoms, blood sugar management, and healthy lifestyle tips. What would you like to know about today?';
   }
   
-  if (msg.includes('avoid') || msg.includes('bad food') || msg.includes('foods to avoid')) {
-    return 'Foods to limit or avoid: 🚫 Sugary drinks (soda, fruit juice, sweet tea), 🍰 Refined carbs (white bread, pastries, cookies), 🍟 Fried foods, 🥓 Processed meats (bacon, sausage), 🧀 High-fat dairy products, 🍬 Sweets and candy, 🥫 Canned foods with added sugar, and 🍕 Fast food. These can cause blood sugar spikes and contribute to weight gain.';
+  if (matchesAny(['thank you', 'thanks', 'thx'])) {
+    return '😊 You\'re welcome! I\'m always here to help with your diabetes and health questions. Feel free to ask me anything else!';
   }
   
-  if (msg.includes('carb') || msg.includes('carbohydrate')) {
-    return 'Choose complex carbohydrates over simple ones: ✅ GOOD: Whole grains (brown rice, quinoa, oats), legumes (beans, lentils), vegetables, and fruits with fiber. ❌ LIMIT: White bread, white rice, pasta, sugary cereals, and processed snacks. Count carbs per meal: aim for 45-60g per meal for women, 60-75g for men. Spread carbs throughout the day for better blood sugar control.';
+  if (matchesAny(['how are you', 'how do you do'])) {
+    return '🤖 I\'m doing great and ready to help you with any diabetes-related questions! What health topic can I assist you with today?';
   }
   
-  if (msg.includes('fruit') || msg.includes('sugar in fruit')) {
-    return 'Fruits are healthy for diabetics when eaten in moderation! 🍓 Best choices: Berries (blueberries, strawberries), 🍎 apples, 🍊 citrus fruits, 🍑 cherries. 🥭 Moderate: Bananas, grapes, mangoes (smaller portions). The fiber in whole fruits helps slow sugar absorption. Aim for 2-3 servings daily. Avoid fruit juices and dried fruits which are high in concentrated sugars.';
+  // SPECIFIC FOOD QUESTIONS (more patterns)
+  if (matchesAny(['what can i eat', 'what should i eat', 'what foods can i eat', 'foods to eat', 'good foods', 'safe foods', 'recommended foods', 'best foods for diabetes'])) {
+    return '🥗 **Best foods for diabetes:** Non-starchy vegetables (spinach, broccoli, peppers), lean proteins (fish, chicken, beans, tofu), whole grains (quinoa, brown rice, oats), healthy fats (avocado, nuts, olive oil), fresh fruits (berries, apples, citrus), and low-fat dairy. **Plate method:** Fill 1/2 with vegetables, 1/4 lean protein, 1/4 complex carbs.';
   }
   
-  if (msg.includes('meal plan') || msg.includes('meal timing') || msg.includes('when to eat')) {
-    return 'Meal timing tips: 🕘 Eat every 3-4 hours to maintain stable blood sugar, 🥞 Don\'t skip breakfast, 🍽️ Keep portions consistent, 🌙 Have your last meal 2-3 hours before bed. Consider: Breakfast with protein and fiber, balanced lunch and dinner, and healthy snacks if needed. Regular timing helps your body process insulin more effectively.';
+  if (matchesAny(['avoid', 'bad food', 'foods to avoid', 'not eat', 'harmful food', 'dangerous food', 'foods that spike blood sugar'])) {
+    return '🚫 **Foods to limit/avoid:** Sugary drinks (soda, fruit juice), refined carbs (white bread, pastries, cookies), fried foods, processed meats (bacon, sausage), high-fat dairy, sweets and candy, canned foods with added sugar, and fast food. These cause blood sugar spikes and weight gain.';
   }
   
-  // Lifestyle and habits
-  if (msg.includes('lifestyle') || msg.includes('habits') || msg.includes('daily routine')) {
-    return 'Healthy lifestyle habits for diabetes: 💤 Get 7-9 hours of sleep nightly, 🚭 Don\'t smoke, 🍷 Limit alcohol (max 1 drink/day for women, 2 for men), 💧 Stay hydrated with water, 🧘 Manage stress through meditation or hobbies, 📅 Keep regular meal and medication schedules, 🏃 Stay active daily, and 🩺 Regular health check-ups. Small consistent changes make big differences!';
+  // CARBOHYDRATE QUESTIONS
+  if (matchesAny(['carb', 'carbohydrate', 'carbs', 'starch', 'bread', 'rice', 'pasta', 'potato'])) {
+    return '🌾 **Carb choices:** ✅ GOOD: Whole grains (brown rice, quinoa, oats), legumes (beans, lentils), vegetables with fiber. ❌ LIMIT: White bread, white rice, pasta, sugary cereals, processed snacks. **Carb counting:** Aim for 45-60g per meal (women), 60-75g (men). Spread throughout the day for better control.';
   }
   
-  if (msg.includes('snack') || msg.includes('between meals')) {
-    return 'Smart snack ideas: 🥜 Mixed nuts (small handful), 🍎 Apple with peanut butter, 🥒 Vegetables with hummus, 🧀 Low-fat cheese with whole grain crackers, 🥤 Greek yogurt with berries, 🥚 Hard-boiled egg, or 🥕 Baby carrots. Keep snacks under 15-20g carbs and include protein or healthy fat to prevent blood sugar spikes.';
+  // FRUIT QUESTIONS
+  if (matchesAny(['fruit', 'fruits', 'sugar in fruit', 'apple', 'banana', 'berries', 'orange'])) {
+    return '🍎 **Fruits and diabetes:** Fruits are healthy in moderation! **Best choices:** Berries, apples, citrus fruits, cherries. **Moderate portions:** Bananas, grapes, mangoes. **Avoid:** Fruit juices and dried fruits (concentrated sugars). Aim for 2-3 servings daily. Fiber in whole fruits helps slow sugar absorption.';
   }
   
-  // Enhanced original responses
-  if (msg.includes('symptom') || msg.includes('signs') || msg.includes('warning')) {
-    return '⚠️ Common diabetes symptoms include: Frequent urination (especially at night), increased thirst, unexplained weight loss, extreme fatigue, blurred vision, slow-healing cuts, frequent infections, and tingling in hands/feet. Type 1 symptoms develop quickly, Type 2 symptoms develop gradually. If you experience multiple symptoms, consult a healthcare provider promptly. Early detection is key!';
+  // MEAL PLANNING
+  if (matchesAny(['meal plan', 'meal timing', 'when to eat', 'eating schedule', 'breakfast', 'lunch', 'dinner'])) {
+    return '🕘 **Meal timing tips:** Eat every 3-4 hours for stable blood sugar, never skip breakfast, keep portions consistent, last meal 2-3 hours before bed. **Ideal meals:** Breakfast with protein + fiber, balanced lunch and dinner, healthy snacks if needed. Regular timing helps insulin processing.';
   }
   
-  if (msg.includes('diet') || msg.includes('food') || msg.includes('eat') || msg.includes('nutrition')) {
-    return '🍽️ Diabetes-friendly eating: Focus on complex carbs (whole grains, legumes), lean proteins (fish, poultry, tofu), healthy fats (nuts, olive oil, avocado), and lots of non-starchy vegetables. Use the plate method: 1/2 plate vegetables, 1/4 lean protein, 1/4 complex carbs. Limit refined sugars, processed foods, and sugary drinks. Regular meal timing helps maintain stable blood sugar levels.';
+  // SNACK QUESTIONS
+  if (matchesAny(['snack', 'snacks', 'between meals', 'healthy snacks', 'what to snack on'])) {
+    return '🥜 **Smart snacks:** Mixed nuts (small handful), apple with peanut butter, vegetables with hummus, low-fat cheese with whole grain crackers, Greek yogurt with berries, hard-boiled egg, baby carrots. Keep under 15-20g carbs and include protein/healthy fat to prevent spikes.';
   }
   
-  if (msg.includes('exercise') || msg.includes('physical activity') || msg.includes('workout') || msg.includes('fitness')) {
-    return '🏃‍♀️ Exercise is crucial for diabetes management! Aim for: 150 minutes moderate aerobic activity weekly (brisk walking, swimming, cycling) + 2+ strength training sessions. Exercise improves insulin sensitivity, helps control weight, and lowers blood glucose. Start gradually, monitor blood sugar before/after exercise, and consult your doctor before beginning new programs.';
+  // SYMPTOMS AND SIGNS
+  if (matchesAny(['symptom', 'symptoms', 'signs', 'warning signs', 'how do i know', 'do i have diabetes'])) {
+    return '⚠️ **Common diabetes symptoms:** Frequent urination (especially at night), increased thirst, unexplained weight loss, extreme fatigue, blurred vision, slow-healing cuts, frequent infections, tingling in hands/feet. **Type 1:** Symptoms develop quickly. **Type 2:** Gradual development. If you have multiple symptoms, see a healthcare provider promptly!';
   }
   
-  if (msg.includes('risk factor') || msg.includes('causes') || msg.includes('who gets diabetes')) {
-    return '⚡ Diabetes risk factors: Family history, age 45+, obesity/overweight, physical inactivity, high blood pressure, abnormal cholesterol, previous gestational diabetes, PCOS, prediabetes, and certain ethnicities. While genetics and age can\'t be changed, lifestyle factors like weight, diet, and exercise are completely modifiable!';
+  // EXERCISE QUESTIONS
+  if (matchesAny(['exercise', 'workout', 'physical activity', 'fitness', 'gym', 'walking', 'running', 'swimming'])) {
+    return '🏃‍♀️ **Exercise for diabetes:** Aim for 150 minutes moderate aerobic activity weekly (brisk walking, swimming, cycling) + 2+ strength training sessions. **Benefits:** Improves insulin sensitivity, helps control weight, lowers blood glucose. **Tips:** Start gradually, monitor blood sugar before/after exercise, consult your doctor first.';
   }
   
-  if (msg.includes('prevention') || msg.includes('prevent') || msg.includes('avoid diabetes')) {
-    return '🛡️ Type 2 diabetes prevention: Maintain healthy weight, stay physically active, eat balanced diet with limited processed foods, don\'t smoke, moderate alcohol consumption, manage stress, get adequate sleep (7-9 hours), and have regular health screenings. The Diabetes Prevention Program showed lifestyle changes can reduce diabetes risk by 58%!';
+  // BLOOD SUGAR QUESTIONS
+  if (matchesAny(['blood sugar', 'glucose', 'a1c', 'blood glucose', 'sugar level', 'normal range'])) {
+    return '📊 **Blood glucose targets:** Fasting 70-100 mg/dL, 2 hours after eating <140 mg/dL. **Prediabetes:** Fasting 100-125, 2-hour 140-199. **Diabetes:** Fasting ≥126 or 2-hour ≥200. **A1C targets:** Normal <5.7%, prediabetes 5.7-6.4%, diabetes ≥6.5%. Regular monitoring catches problems early!';
   }
   
-  if (msg.includes('blood sugar') || msg.includes('glucose') || msg.includes('a1c')) {
-    return '📊 Blood glucose targets: Fasting 70-100 mg/dL, 2 hours after eating <140 mg/dL. Prediabetes: Fasting 100-125 mg/dL, 2-hour 140-199 mg/dL. Diabetes: Fasting ≥126 mg/dL or 2-hour ≥200 mg/dL. A1C targets: Normal <5.7%, prediabetes 5.7-6.4%, diabetes ≥6.5%. Regular monitoring helps track progress and catch problems early.';
+  // DIABETES TYPES
+  if (matchesAny(['type 1', 'type 2', 'difference', 'types of diabetes', 'gestational'])) {
+    return '🔬 **Diabetes types:** **Type 1:** Autoimmune condition, body attacks insulin cells, usually starts young, always needs insulin. **Type 2:** Insulin resistance, 90-95% of cases, often adults, linked to lifestyle, sometimes managed with diet/exercise. **Gestational:** During pregnancy only.';
   }
   
-  if (msg.includes('type 1') || msg.includes('type 2') || msg.includes('difference') || msg.includes('types')) {
-    return '🔬 Diabetes types: Type 1 is autoimmune - body attacks insulin-producing cells. Usually starts young, always requires insulin. Type 2 involves insulin resistance, affects 90-95% of cases, often develops in adults, linked to lifestyle factors, sometimes managed with diet/exercise alone. Gestational diabetes occurs during pregnancy.';
+  // RISK FACTORS
+  if (matchesAny(['risk factor', 'risk factors', 'causes', 'who gets diabetes', 'family history', 'genetics'])) {
+    return '⚡ **Diabetes risk factors:** Family history, age 45+, obesity/overweight, physical inactivity, high blood pressure, abnormal cholesterol, previous gestational diabetes, PCOS, prediabetes, certain ethnicities. **Good news:** Lifestyle factors like weight, diet, and exercise are completely modifiable!';
   }
   
-  if (msg.includes('complication') || msg.includes('damage') || msg.includes('problems')) {
-    return '⚕️ Diabetes complications: Cardiovascular disease, stroke, kidney disease, eye problems, nerve damage, foot problems, skin conditions, increased infections. GOOD NEWS: Proper blood sugar control (A1C <7%), blood pressure management, cholesterol control, and regular medical care can significantly prevent or delay these complications!';
+  // PREVENTION
+  if (matchesAny(['prevention', 'prevent', 'avoid diabetes', 'how to prevent', 'stop diabetes'])) {
+    return '🛡️ **Type 2 diabetes prevention:** Maintain healthy weight, stay physically active, eat balanced diet with limited processed foods, don\'t smoke, moderate alcohol, manage stress, get adequate sleep (7-9 hours), regular health screenings. **Great news:** Lifestyle changes reduce risk by 58%!';
   }
   
-  if (msg.includes('medication') || msg.includes('insulin') || msg.includes('treatment')) {
-    return '💊 Diabetes medications: Metformin (first-line for Type 2), insulin (essential for Type 1, sometimes Type 2), SGLT2 inhibitors, GLP-1 agonists, and others. Treatment is personalized based on diabetes type, blood sugar control, other health conditions, and lifestyle. Always work with your healthcare provider for the best treatment plan.';
+  // WEIGHT MANAGEMENT
+  if (matchesAny(['weight', 'obesity', 'bmi', 'lose weight', 'weight loss', 'overweight'])) {
+    return '⚖️ **Weight management:** Even modest weight loss (5-10% of body weight) significantly improves blood sugar, blood pressure, and cholesterol. Focus on sustainable changes: balanced nutrition, portion control, regular physical activity, behavioral strategies. Avoid quick fixes or extreme diets.';
   }
   
-  if (msg.includes('monitor') || msg.includes('test') || msg.includes('check')) {
-    return '📱 Monitoring guidelines: Blood sugar checking varies by treatment - insulin users may check 4+ times daily. Continuous glucose monitors provide real-time data. A1C tests every 3-6 months show average blood sugar over 2-3 months. Also monitor blood pressure, cholesterol, kidney function, eye health, and foot health regularly.';
+  // STRESS AND MENTAL HEALTH
+  if (matchesAny(['stress', 'mental health', 'depression', 'anxiety', 'emotional', 'mood'])) {
+    return '🧘 **Stress and diabetes:** Stress raises blood sugar! **Management:** Regular exercise, adequate sleep, relaxation techniques (meditation, deep breathing), social support, professional counseling when needed. Depression is more common with diabetes, so mental health care is crucial.';
   }
   
-  if (msg.includes('pregnancy') || msg.includes('gestational')) {
-    return '🤱 Pregnancy and diabetes: Gestational diabetes develops during pregnancy, usually resolves after delivery but increases future Type 2 risk. Pre-existing diabetes needs careful management with tight blood sugar control. If planning pregnancy with diabetes, optimize control beforehand and work closely with healthcare providers.';
+  // WATER AND HYDRATION
+  if (matchesAny(['water', 'drink', 'drinks', 'hydration', 'beverages', 'what to drink'])) {
+    return '💧 **Stay hydrated:** Water is best - aim for 8-10 glasses daily. **Good options:** Unsweetened tea, sparkling water, low-fat milk. **AVOID:** Regular soda, fruit juices, sports drinks, energy drinks, sweet tea. These cause dangerous blood sugar spikes! Try water with lemon, cucumber, or mint.';
   }
   
-  if (msg.includes('weight') || msg.includes('obesity') || msg.includes('bmi')) {
-    return '⚖️ Weight management is crucial! Even modest weight loss (5-10% of body weight) significantly improves blood sugar, blood pressure, and cholesterol. Focus on sustainable changes: balanced nutrition, portion control, regular physical activity, and behavioral strategies rather than quick fixes or extreme diets.';
+  // SLEEP
+  if (matchesAny(['sleep', 'tired', 'fatigue', 'sleepy', 'insomnia', 'sleep quality'])) {
+    return '😴 **Sleep and diabetes:** Poor sleep raises blood sugar and increases insulin resistance. **Tips:** 7-9 hours nightly, consistent bedtime, cool dark room, no screens 1 hour before bed, avoid large meals before sleep. Sleep apnea is common with diabetes - see a doctor if you snore.';
   }
   
-  if (msg.includes('stress') || msg.includes('mental health') || msg.includes('depression')) {
-    return '🧘 Stress affects blood sugar! Effective stress management: regular exercise, adequate sleep, relaxation techniques (meditation, deep breathing), social support, professional counseling when needed. Depression is more common with diabetes, so mental health care is an important part of overall diabetes management.';
+  // MEDICATION AND TREATMENT
+  if (matchesAny(['medication', 'medicine', 'insulin', 'treatment', 'metformin', 'pills', 'drugs'])) {
+    return '💊 **Diabetes medications:** Metformin (first-line for Type 2), insulin (essential for Type 1, sometimes Type 2), SGLT2 inhibitors, GLP-1 agonists, and others. Treatment is personalized based on diabetes type, blood sugar control, other conditions, and lifestyle. Always work with your healthcare provider!';
   }
   
-  // Water and hydration
-  if (msg.includes('water') || msg.includes('drink') || msg.includes('hydration')) {
-    return '💧 Stay hydrated! Water is the best choice - aim for 8-10 glasses daily. Other good options: unsweetened tea, sparkling water, low-fat milk. AVOID: Regular soda, fruit juices, sports drinks, energy drinks, and sweet tea. These can cause dangerous blood sugar spikes. If you want flavor, try water with lemon, cucumber, or mint!';
+  // MONITORING
+  if (matchesAny(['monitor', 'monitoring', 'test', 'testing', 'check', 'meter', 'cgm'])) {
+    return '📱 **Blood sugar monitoring:** Varies by treatment - insulin users may check 4+ times daily. Continuous glucose monitors (CGMs) provide real-time data. A1C tests every 3-6 months show 2-3 month averages. Also monitor blood pressure, cholesterol, kidney function, eye health, and foot health regularly.';
   }
   
-  // Sleep and diabetes
-  if (msg.includes('sleep') || msg.includes('tired') || msg.includes('fatigue')) {
-    return '😴 Quality sleep is essential! Poor sleep can raise blood sugar and increase insulin resistance. Tips: 7-9 hours nightly, consistent bedtime, cool dark room, no screens 1 hour before bed, avoid large meals close to bedtime. Sleep apnea is common with diabetes - talk to your doctor if you snore or feel tired despite adequate sleep.';
+  // COMPLICATIONS
+  if (matchesAny(['complication', 'complications', 'damage', 'problems', 'heart', 'kidney', 'eyes', 'feet'])) {
+    return '⚕️ **Diabetes complications:** Cardiovascular disease, stroke, kidney disease, eye problems, nerve damage, foot problems, skin conditions, increased infections. **GOOD NEWS:** Proper blood sugar control (A1C <7%), blood pressure management, cholesterol control, and regular medical care can significantly prevent or delay these!';
   }
   
-  // Default comprehensive response
-  return '🏥 I\'m your diabetes health assistant! I can help with: 🍎 Diet and nutrition advice, 🏃 Exercise recommendations, 💊 Medication information, 📊 Blood sugar management, ⚕️ Symptoms and complications, 🛡️ Prevention strategies, and 💡 Lifestyle tips. Ask me anything about diabetes - I\'m here to help you manage your health! What specific topic interests you?';
+  // PREGNANCY
+  if (matchesAny(['pregnancy', 'pregnant', 'gestational diabetes', 'baby', 'birth'])) {
+    return '🤱 **Pregnancy and diabetes:** Gestational diabetes develops during pregnancy, usually resolves after delivery but increases future Type 2 risk. Pre-existing diabetes needs careful management with tight blood sugar control. If planning pregnancy, optimize control beforehand and work closely with healthcare providers.';
+  }
+  
+  // LIFESTYLE GENERAL
+  if (matchesAny(['lifestyle', 'habits', 'daily routine', 'healthy living', 'tips'])) {
+    return '💡 **Healthy lifestyle for diabetes:** Get 7-9 hours sleep, don\'t smoke, limit alcohol (max 1 drink/day for women, 2 for men), stay hydrated, manage stress through meditation/hobbies, keep regular meal and medication schedules, stay active daily, get regular check-ups. Small consistent changes make big differences!';
+  }
+  
+  // GENERAL DIET/FOOD (broader pattern)
+  if (matchesAny(['diet', 'food', 'eat', 'eating', 'nutrition', 'meal', 'hungry'])) {
+    return '🍽️ **Diabetes-friendly eating:** Focus on complex carbs (whole grains, legumes), lean proteins (fish, poultry, tofu), healthy fats (nuts, olive oil, avocado), and lots of non-starchy vegetables. **Plate method:** 1/2 vegetables, 1/4 lean protein, 1/4 complex carbs. Limit refined sugars, processed foods, and sugary drinks. Regular meal timing helps maintain stable blood sugar.';
+  }
+  
+  // Emergency/urgent questions
+  if (matchesAny(['emergency', 'urgent', 'high blood sugar', 'low blood sugar', 'sick', 'ketones', 'dka'])) {
+    return '🚨 **IMPORTANT:** For medical emergencies, call 911 or contact your healthcare provider immediately! **High blood sugar signs:** Extreme thirst, frequent urination, fatigue, fruity breath. **Low blood sugar signs:** Shaking, sweating, confusion, fast heartbeat. Always have a diabetes emergency plan and glucose tablets/snacks available.';
+  }
+  
+  // If no pattern matches, provide an intelligent default
+  console.log('No specific pattern matched for:', msg);
+  return '🏥 I\'m your diabetes health assistant! I can help with: 🍎 **Diet & nutrition** (what to eat/avoid), 🏃 **Exercise** recommendations, 💊 **Medications** & treatments, 📊 **Blood sugar** management, ⚕️ **Symptoms** & complications, 🛡️ **Prevention** strategies, and 💡 **Lifestyle** tips. \n\nCould you be more specific about what you\'d like to know? For example: "What foods should I avoid?" or "How much exercise do I need?"';
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
