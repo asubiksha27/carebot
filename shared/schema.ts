@@ -97,6 +97,7 @@ export const insertChatSessionSchema = createInsertSchema(chatSessions).omit({
 
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
+  sessionId: true,
   createdAt: true,
 });
 
