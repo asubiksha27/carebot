@@ -1,0 +1,1141 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiabetesAI - Your Personal Health Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                    chart: {
+                        "1": "var(--chart-1)",
+                        "2": "var(--chart-2)",
+                        "3": "var(--chart-3)",
+                        "4": "var(--chart-4)",
+                        "5": "var(--chart-5)",
+                    }
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(158.1 64.4% 51.6%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(199.2 89.1% 48.4%);
+            --accent-foreground: hsl(210 40% 98%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --chart-1: hsl(12 76% 61%);
+            --chart-2: hsl(173 58% 39%);
+            --chart-3: hsl(197 37% 24%);
+            --chart-4: hsl(43 74% 66%);
+            --chart-5: hsl(27 87% 67%);
+            --radius: 0.75rem;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, hsl(var(--primary) / 0.1) 0%, hsl(var(--secondary) / 0.1) 100%);
+        }
+        
+        .chat-bubble-user {
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+        }
+        
+        .chat-bubble-ai {
+            background: hsl(var(--muted));
+            color: hsl(var(--foreground));
+        }
+        
+        .typing-indicator {
+            animation: typing 1.5s infinite ease-in-out;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .progress-circle {
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            transition: stroke-dashoffset 1s ease-in-out;
+        }
+        
+        .risk-low { stroke: hsl(var(--secondary)); }
+        .risk-medium { stroke: hsl(var(--chart-4)); }
+        .risk-high { stroke: hsl(var(--destructive)); }
+    </style>
+</head>
+<body class="bg-background text-foreground font-sans">
+    <!-- @COMPONENT: AppShell -->
+    <div id="app" class="min-h-screen">
+        <!-- Navigation Header -->
+        <!-- @COMPONENT: NavigationHeader -->
+        <nav class="bg-card border-b border-border shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-primary text-primary-foreground p-2 rounded-lg">
+                            <i class="fas fa-heartbeat text-xl"></i>
+                        </div>
+                        <span class="text-xl font-bold text-foreground">DiabetesAI</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button id="loginBtn" class="text-muted-foreground hover:text-foreground transition-colors">Sign In</button>
+                        <button id="signupBtn" class="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">Get Started</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <!-- @END_COMPONENT: NavigationHeader -->
+
+        <!-- Landing Page -->
+        <!-- @COMPONENT: LandingPage [visible when not authenticated] -->
+        <div id="landingPage" class="landing-page">
+            <!-- Hero Section -->
+            <section class="gradient-bg py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="space-y-8">
+                            <h1 class="text-4xl lg:text-6xl font-bold text-foreground leading-tight">
+                                Your AI-Powered 
+                                <span class="text-primary">Diabetes</span> 
+                                Health Assistant
+                            </h1>
+                            <p class="text-xl text-muted-foreground leading-relaxed">
+                                Get personalized diabetes risk assessments, lifestyle recommendations, and expert health guidance through our intelligent chatbot interface.
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <button id="heroGetStarted" class="bg-primary text-primary-foreground px-8 py-4 rounded-lg text-lg font-semibold hover:bg-primary/90 transition-colors shadow-lg">
+                                    <i class="fas fa-rocket mr-2"></i>
+                                    Start Health Assessment
+                                </button>
+                                <button class="border border-border text-foreground px-8 py-4 rounded-lg text-lg font-semibold hover:bg-muted transition-colors">
+                                    <i class="fas fa-play mr-2"></i>
+                                    Learn More
+                                </button>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <!-- Modern medical dashboard preview illustration -->
+                            <!-- A modern healthcare dashboard showing charts and medical data -->
+                            <img src="https://pixabay.com/get/gae8520fdca8cb61593b09700f02130ad539166225acb834f7ecb6296b2936886983a1df56d0682c09f1876ee93961ec1bba8a1584257a79f5d764e0258aaca77_1280.jpg" alt="Healthcare dashboard preview" class="rounded-2xl shadow-2xl w-full h-auto" />
+                            <div class="absolute -bottom-6 -left-6 bg-card p-4 rounded-xl shadow-lg border border-border">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 bg-secondary rounded-full animate-pulse"></div>
+                                    <span class="text-sm font-medium">AI Assessment Active</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Features -->
+            <section class="py-20 bg-card">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl lg:text-4xl font-bold text-foreground mb-4">
+                            Comprehensive Health Monitoring
+                        </h2>
+                        <p class="text-xl text-muted-foreground max-w-3xl mx-auto">
+                            Advanced AI technology meets personalized healthcare to provide you with accurate assessments and actionable insights.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Feature 1 -->
+                        <div class="bg-muted/50 p-8 rounded-2xl border border-border hover:shadow-lg transition-shadow">
+                            <div class="bg-primary/10 w-16 h-16 rounded-xl flex items-center justify-center mb-6">
+                                <i class="fas fa-brain text-primary text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-foreground mb-4">AI-Powered Predictions</h3>
+                            <p class="text-muted-foreground leading-relaxed">
+                                Advanced machine learning algorithms analyze your health data to provide accurate diabetes risk predictions with personalized recommendations.
+                            </p>
+                        </div>
+
+                        <!-- Feature 2 -->
+                        <div class="bg-muted/50 p-8 rounded-2xl border border-border hover:shadow-lg transition-shadow">
+                            <div class="bg-secondary/10 w-16 h-16 rounded-xl flex items-center justify-center mb-6">
+                                <i class="fas fa-comments text-secondary text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-foreground mb-4">Interactive Health Chat</h3>
+                            <p class="text-muted-foreground leading-relaxed">
+                                Get instant answers to your diabetes questions with our intelligent chatbot trained on comprehensive medical knowledge.
+                            </p>
+                        </div>
+
+                        <!-- Feature 3 -->
+                        <div class="bg-muted/50 p-8 rounded-2xl border border-border hover:shadow-lg transition-shadow">
+                            <div class="bg-accent/10 w-16 h-16 rounded-xl flex items-center justify-center mb-6">
+                                <i class="fas fa-chart-line text-accent text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-foreground mb-4">Progress Tracking</h3>
+                            <p class="text-muted-foreground leading-relaxed">
+                                Monitor your health journey over time with detailed assessments and progress visualization to track improvements.
+                            </p>
+                        </div>
+
+                        <!-- Feature 4 -->
+                        <div class="bg-muted/50 p-8 rounded-2xl border border-border hover:shadow-lg transition-shadow">
+                            <div class="bg-chart-1/10 w-16 h-16 rounded-xl flex items-center justify-center mb-6">
+                                <i class="fas fa-user-shield text-chart-1 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-foreground mb-4">Secure & Private</h3>
+                            <p class="text-muted-foreground leading-relaxed">
+                                Your health data is encrypted and stored securely with complete privacy protection and user authentication.
+                            </p>
+                        </div>
+
+                        <!-- Feature 5 -->
+                        <div class="bg-muted/50 p-8 rounded-2xl border border-border hover:shadow-lg transition-shadow">
+                            <div class="bg-chart-2/10 w-16 h-16 rounded-xl flex items-center justify-center mb-6">
+                                <i class="fas fa-clipboard-list text-chart-2 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-foreground mb-4">Lifestyle Recommendations</h3>
+                            <p class="text-muted-foreground leading-relaxed">
+                                Receive personalized diet, exercise, and lifestyle suggestions based on your assessment results and health goals.
+                            </p>
+                        </div>
+
+                        <!-- Feature 6 -->
+                        <div class="bg-muted/50 p-8 rounded-2xl border border-border hover:shadow-lg transition-shadow">
+                            <div class="bg-chart-4/10 w-16 h-16 rounded-xl flex items-center justify-center mb-6">
+                                <i class="fas fa-mobile-alt text-chart-4 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-foreground mb-4">Mobile Responsive</h3>
+                            <p class="text-muted-foreground leading-relaxed">
+                                Access your health assistant anywhere with our fully responsive design that works perfectly on all devices.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Call to Action -->
+            <section class="py-20 gradient-bg">
+                <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-3xl lg:text-4xl font-bold text-foreground mb-6">
+                        Take Control of Your Health Today
+                    </h2>
+                    <p class="text-xl text-muted-foreground mb-8 leading-relaxed">
+                        Join thousands of users who are already monitoring their diabetes risk and improving their health with our AI-powered assistant.
+                    </p>
+                    <button id="ctaGetStarted" class="bg-primary text-primary-foreground px-10 py-4 rounded-lg text-lg font-semibold hover:bg-primary/90 transition-colors shadow-lg">
+                        <i class="fas fa-heart mr-2"></i>
+                        Start Your Health Journey
+                    </button>
+                </div>
+            </section>
+        </div>
+        <!-- @END_COMPONENT: LandingPage -->
+
+        <!-- User Dashboard -->
+        <!-- @COMPONENT: UserDashboard [visible when authenticated] -->
+        <div id="userDashboard" class="user-dashboard hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <!-- Welcome Section -->
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-foreground mb-2">Welcome back, <span data-bind="user.name" class="text-primary">John Doe</span></h1>
+                    <p class="text-muted-foreground">Monitor your health progress and get personalized recommendations</p>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <button id="newAssessmentBtn" class="bg-primary text-primary-foreground p-6 rounded-xl hover:bg-primary/90 transition-colors text-left">
+                        <i class="fas fa-plus-circle text-2xl mb-3"></i>
+                        <h3 class="text-lg font-semibold mb-2">New Assessment</h3>
+                        <p class="text-primary-foreground/80">Take a diabetes risk assessment</p>
+                    </button>
+                    
+                    <button id="openChatBtn" class="bg-secondary text-secondary-foreground p-6 rounded-xl hover:bg-secondary/90 transition-colors text-left">
+                        <i class="fas fa-comments text-2xl mb-3"></i>
+                        <h3 class="text-lg font-semibold mb-2">Health Chat</h3>
+                        <p class="text-secondary-foreground/80">Ask questions about diabetes</p>
+                    </button>
+                    
+                    <button id="viewProgressBtn" class="bg-accent text-accent-foreground p-6 rounded-xl hover:bg-accent/90 transition-colors text-left">
+                        <i class="fas fa-chart-bar text-2xl mb-3"></i>
+                        <h3 class="text-lg font-semibold mb-2">View Progress</h3>
+                        <p class="text-accent-foreground/80">Track your health journey</p>
+                    </button>
+                </div>
+
+                <!-- Latest Assessment -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Risk Status Card -->
+                    <div class="bg-card border border-border rounded-xl p-6 shadow-sm">
+                        <h3 class="text-xl font-semibold text-foreground mb-4">Latest Risk Assessment</h3>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-3xl font-bold text-secondary mb-1" data-bind="latestAssessment.risk">Low Risk</div>
+                                <div class="text-sm text-muted-foreground" data-bind="latestAssessment.date">March 15, 2024</div>
+                                <div class="text-sm text-muted-foreground mt-2">
+                                    Risk Score: <span class="font-medium" data-bind="latestAssessment.score">23%</span>
+                                </div>
+                            </div>
+                            <div class="relative w-20 h-20">
+                                <svg class="w-20 h-20 transform -rotate-90" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="40" stroke="hsl(var(--muted))" stroke-width="8" fill="none" />
+                                    <circle cx="50" cy="50" r="40" class="progress-circle risk-low" stroke-width="8" fill="none" style="stroke-dashoffset: 188.4;" />
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center text-sm font-semibold">23%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Trends -->
+                    <div class="bg-card border border-border rounded-xl p-6 shadow-sm">
+                        <h3 class="text-xl font-semibold text-foreground mb-4">Health Trends</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">BMI Improvement</span>
+                                <span class="text-secondary font-semibold">↓ 2.1 points</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Glucose Level</span>
+                                <span class="text-secondary font-semibold">↓ 15 mg/dL</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Risk Score</span>
+                                <span class="text-secondary font-semibold">↓ 8%</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted-foreground">Overall Progress</span>
+                                <span class="text-secondary font-semibold">Excellent</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-card border border-border rounded-xl p-6 shadow-sm">
+                    <h3 class="text-xl font-semibold text-foreground mb-4">Recent Activity</h3>
+                    <div class="space-y-4">
+                        <!-- @MAP: recentActivity.map(activity => ( -->
+                        <div class="flex items-start space-x-4 p-4 bg-muted/30 rounded-lg">
+                            <div class="bg-primary/10 p-2 rounded-lg mt-1">
+                                <i class="fas fa-clipboard-check text-primary"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-foreground" data-bind="activity.title">Completed Health Assessment</h4>
+                                <p class="text-sm text-muted-foreground" data-bind="activity.description">Risk score decreased by 5% compared to last assessment</p>
+                                <span class="text-xs text-muted-foreground" data-bind="activity.timestamp">2 hours ago</span>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        
+                        <div class="flex items-start space-x-4 p-4 bg-muted/30 rounded-lg">
+                            <div class="bg-secondary/10 p-2 rounded-lg mt-1">
+                                <i class="fas fa-comments text-secondary"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-foreground">Chat Session</h4>
+                                <p class="text-sm text-muted-foreground">Asked about diet recommendations for diabetes prevention</p>
+                                <span class="text-xs text-muted-foreground">1 day ago</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4 p-4 bg-muted/30 rounded-lg">
+                            <div class="bg-accent/10 p-2 rounded-lg mt-1">
+                                <i class="fas fa-heart text-accent"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-foreground">Lifestyle Goal Achieved</h4>
+                                <p class="text-sm text-muted-foreground">Successfully maintained healthy BMI for 30 days</p>
+                                <span class="text-xs text-muted-foreground">3 days ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: UserDashboard -->
+
+        <!-- Health Assessment Modal -->
+        <!-- @COMPONENT: HealthAssessmentModal -->
+        <div id="assessmentModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+            <div class="bg-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-bold text-foreground">Diabetes Risk Assessment</h2>
+                        <button id="closeAssessmentModal" class="text-muted-foreground hover:text-foreground">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <form id="assessmentForm" class="space-y-6">
+                        <!-- Age Input -->
+                        <div class="space-y-2">
+                            <label for="age" class="block text-sm font-medium text-foreground">Age</label>
+                            <input type="number" id="age" name="age" min="1" max="120" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Enter your age">
+                        </div>
+
+                        <!-- BMI Input -->
+                        <div class="space-y-2">
+                            <label for="bmi" class="block text-sm font-medium text-foreground">BMI (Body Mass Index)</label>
+                            <input type="number" id="bmi" name="bmi" min="10" max="60" step="0.1" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Enter your BMI (e.g., 24.5)">
+                            <p class="text-xs text-muted-foreground">Normal BMI range: 18.5 - 24.9</p>
+                        </div>
+
+                        <!-- Glucose Level -->
+                        <div class="space-y-2">
+                            <label for="glucose" class="block text-sm font-medium text-foreground">Glucose Level (mg/dL)</label>
+                            <input type="number" id="glucose" name="glucose" min="50" max="400" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Enter glucose level (e.g., 95)">
+                            <p class="text-xs text-muted-foreground">Normal fasting glucose: 70-100 mg/dL</p>
+                        </div>
+
+                        <!-- Insulin Level -->
+                        <div class="space-y-2">
+                            <label for="insulin" class="block text-sm font-medium text-foreground">Insulin Level (μU/mL)</label>
+                            <input type="number" id="insulin" name="insulin" min="0" max="300" step="0.1" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Enter insulin level (e.g., 12.5)">
+                            <p class="text-xs text-muted-foreground">Normal fasting insulin: 2.6-24.9 μU/mL</p>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="submitAssessment" 
+                                class="w-full bg-primary text-primary-foreground py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+                            <i class="fas fa-analytics mr-2"></i>
+                            Analyze Risk
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: HealthAssessmentModal -->
+
+        <!-- Assessment Results Modal -->
+        <!-- @COMPONENT: AssessmentResultsModal -->
+        <div id="resultsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+            <div class="bg-card rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-bold text-foreground">Assessment Results</h2>
+                        <button id="closeResultsModal" class="text-muted-foreground hover:text-foreground">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6 space-y-8">
+                    <!-- Risk Score Display -->
+                    <div class="text-center bg-muted/30 rounded-xl p-8">
+                        <div class="relative w-32 h-32 mx-auto mb-6">
+                            <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="hsl(var(--muted))" stroke-width="6" fill="none" />
+                                <circle cx="50" cy="50" r="40" id="riskCircle" class="progress-circle" stroke-width="6" fill="none" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <div id="riskScore" class="text-2xl font-bold text-foreground">23%</div>
+                                <div class="text-xs text-muted-foreground">Risk Score</div>
+                            </div>
+                        </div>
+                        <h3 id="riskLevel" class="text-3xl font-bold text-secondary mb-2">Low Risk</h3>
+                        <p id="riskDescription" class="text-muted-foreground">Your diabetes risk is currently low. Keep maintaining your healthy lifestyle!</p>
+                    </div>
+
+                    <!-- Health Metrics -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-muted/30 p-4 rounded-lg text-center">
+                            <div class="text-sm text-muted-foreground mb-1">Age</div>
+                            <div id="resultAge" class="text-lg font-semibold text-foreground">32</div>
+                        </div>
+                        <div class="bg-muted/30 p-4 rounded-lg text-center">
+                            <div class="text-sm text-muted-foreground mb-1">BMI</div>
+                            <div id="resultBMI" class="text-lg font-semibold text-foreground">24.2</div>
+                        </div>
+                        <div class="bg-muted/30 p-4 rounded-lg text-center">
+                            <div class="text-sm text-muted-foreground mb-1">Glucose</div>
+                            <div id="resultGlucose" class="text-lg font-semibold text-foreground">95</div>
+                        </div>
+                        <div class="bg-muted/30 p-4 rounded-lg text-center">
+                            <div class="text-sm text-muted-foreground mb-1">Insulin</div>
+                            <div id="resultInsulin" class="text-lg font-semibold text-foreground">12.5</div>
+                        </div>
+                    </div>
+
+                    <!-- Lifestyle Recommendations -->
+                    <div class="bg-muted/30 rounded-xl p-6">
+                        <h4 class="text-xl font-semibold text-foreground mb-4">
+                            <i class="fas fa-lightbulb text-accent mr-2"></i>
+                            Personalized Recommendations
+                        </h4>
+                        <div id="recommendations" class="space-y-3">
+                            <!-- @FUNCTIONALITY: Recommendations generated based on assessment results -->
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-apple-alt text-secondary mt-1"></i>
+                                <p class="text-muted-foreground">Maintain a balanced diet rich in whole grains, vegetables, and lean proteins.</p>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-running text-secondary mt-1"></i>
+                                <p class="text-muted-foreground">Continue regular physical activity with at least 150 minutes of moderate exercise per week.</p>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-weight text-secondary mt-1"></i>
+                                <p class="text-muted-foreground">Your BMI is in the healthy range. Keep maintaining your current weight.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button id="chatAboutResults" class="flex-1 bg-secondary text-secondary-foreground py-3 px-6 rounded-lg font-semibold hover:bg-secondary/90 transition-colors">
+                            <i class="fas fa-comments mr-2"></i>
+                            Chat About Results
+                        </button>
+                        <button id="saveResults" class="flex-1 border border-border text-foreground py-3 px-6 rounded-lg font-semibold hover:bg-muted transition-colors">
+                            <i class="fas fa-save mr-2"></i>
+                            Save to History
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AssessmentResultsModal -->
+
+        <!-- Chat Interface -->
+        <!-- @COMPONENT: ChatInterface -->
+        <div id="chatInterface" class="fixed bottom-6 right-6 w-96 bg-card border border-border rounded-2xl shadow-2xl hidden z-40">
+            <!-- Chat Header -->
+            <div class="bg-primary text-primary-foreground p-4 rounded-t-2xl">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-primary-foreground/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-md text-sm"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Health Assistant</h3>
+                            <div class="flex items-center space-x-1 text-xs text-primary-foreground/80">
+                                <div class="w-2 h-2 bg-secondary rounded-full animate-pulse"></div>
+                                <span>Online</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button id="minimizeChat" class="text-primary-foreground/80 hover:text-primary-foreground">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button id="closeChat" class="text-primary-foreground/80 hover:text-primary-foreground">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chatMessages" class="h-96 overflow-y-auto p-4 space-y-4">
+                <!-- Welcome Message -->
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-primary text-sm"></i>
+                    </div>
+                    <div class="chat-bubble-ai max-w-[80%] p-3 rounded-lg rounded-tl-none">
+                        <p class="text-sm">Hi! I'm your diabetes health assistant. I can help answer questions about diabetes prevention, symptoms, diet, and lifestyle recommendations. How can I help you today?</p>
+                    </div>
+                </div>
+
+                <!-- @MAP: chatMessages.map(message => ( -->
+                <!-- Example user message -->
+                <div class="flex items-start space-x-3 justify-end">
+                    <div class="chat-bubble-user max-w-[80%] p-3 rounded-lg rounded-tr-none">
+                        <p class="text-sm" data-bind="message.content">What are the early signs of diabetes?</p>
+                    </div>
+                    <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-user text-muted-foreground text-sm"></i>
+                    </div>
+                </div>
+
+                <!-- Example AI response -->
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-primary text-sm"></i>
+                    </div>
+                    <div class="chat-bubble-ai max-w-[80%] p-3 rounded-lg rounded-tl-none">
+                        <p class="text-sm">Early signs of diabetes include frequent urination, increased thirst, unexplained weight loss, fatigue, blurred vision, and slow-healing wounds. If you're experiencing multiple symptoms, it's important to consult with a healthcare provider for proper testing.</p>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+
+            <!-- Chat Input -->
+            <div class="p-4 border-t border-border">
+                <div class="flex items-center space-x-3">
+                    <input type="text" id="chatInput" placeholder="Ask me about diabetes..." 
+                           class="flex-1 px-4 py-2 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground text-sm">
+                    <button id="sendMessage" class="bg-primary text-primary-foreground p-2 rounded-lg hover:bg-primary/90 transition-colors">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ChatInterface -->
+
+        <!-- Authentication Modals -->
+        <!-- @COMPONENT: AuthenticationModals -->
+        <!-- Login Modal -->
+        <div id="loginModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+            <div class="bg-card rounded-2xl max-w-md w-full">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-bold text-foreground">Welcome Back</h2>
+                        <button id="closeLoginModal" class="text-muted-foreground hover:text-foreground">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <form id="loginForm" class="space-y-4">
+                        <div class="space-y-2">
+                            <label for="loginUsername" class="block text-sm font-medium text-foreground">Username or Email</label>
+                            <input type="text" id="loginUsername" name="username" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Enter your username or email">
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <label for="loginPassword" class="block text-sm font-medium text-foreground">Password</label>
+                            <input type="password" id="loginPassword" name="password" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Enter your password">
+                        </div>
+                        
+                        <button type="submit" 
+                                class="w-full bg-primary text-primary-foreground py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+                            Sign In
+                        </button>
+                    </form>
+                    
+                    <div class="mt-6 text-center">
+                        <p class="text-muted-foreground">Don't have an account? 
+                            <button id="switchToSignup" class="text-primary hover:underline font-semibold">Sign up here</button>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signup Modal -->
+        <div id="signupModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+            <div class="bg-card rounded-2xl max-w-md w-full">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-bold text-foreground">Create Account</h2>
+                        <button id="closeSignupModal" class="text-muted-foreground hover:text-foreground">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <form id="signupForm" class="space-y-4">
+                        <div class="space-y-2">
+                            <label for="signupName" class="block text-sm font-medium text-foreground">Full Name</label>
+                            <input type="text" id="signupName" name="name" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Enter your full name">
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <label for="signupEmail" class="block text-sm font-medium text-foreground">Email</label>
+                            <input type="email" id="signupEmail" name="email" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Enter your email">
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <label for="signupUsername" class="block text-sm font-medium text-foreground">Username</label>
+                            <input type="text" id="signupUsername" name="username" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Choose a username">
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <label for="signupPassword" class="block text-sm font-medium text-foreground">Password</label>
+                            <input type="password" id="signupPassword" name="password" required 
+                                   class="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background text-foreground"
+                                   placeholder="Create a strong password">
+                        </div>
+                        
+                        <button type="submit" 
+                                class="w-full bg-primary text-primary-foreground py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+                            Create Account
+                        </button>
+                    </form>
+                    
+                    <div class="mt-6 text-center">
+                        <p class="text-muted-foreground">Already have an account? 
+                            <button id="switchToLogin" class="text-primary hover:underline font-semibold">Sign in here</button>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AuthenticationModals -->
+    </div>
+    <!-- @END_COMPONENT: AppShell -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            // @STATE: isAuthenticated:boolean = false
+            // @STATE: currentUser:object = null
+            // @STATE: chatMessages:array = []
+            // @STATE: assessmentHistory:array = []
+            
+            let isAuthenticated = false;
+            let currentUser = null;
+            let chatMessages = [];
+            let assessmentHistory = [];
+
+            // DOM Elements
+            const elements = {
+                landingPage: document.getElementById('landingPage'),
+                userDashboard: document.getElementById('userDashboard'),
+                loginModal: document.getElementById('loginModal'),
+                signupModal: document.getElementById('signupModal'),
+                assessmentModal: document.getElementById('assessmentModal'),
+                resultsModal: document.getElementById('resultsModal'),
+                chatInterface: document.getElementById('chatInterface'),
+                chatMessages: document.getElementById('chatMessages'),
+                chatInput: document.getElementById('chatInput')
+            };
+
+            // Initialize app
+            function initializeApp() {
+                bindEventListeners();
+                updateUIBasedOnAuth();
+            }
+
+            // Event Listeners
+            function bindEventListeners() {
+                // Navigation
+                document.getElementById('loginBtn').addEventListener('click', () => showModal('loginModal'));
+                document.getElementById('signupBtn').addEventListener('click', () => showModal('signupModal'));
+                document.getElementById('heroGetStarted').addEventListener('click', () => showModal('signupModal'));
+                document.getElementById('ctaGetStarted').addEventListener('click', () => showModal('signupModal'));
+
+                // Modal controls
+                document.getElementById('closeLoginModal').addEventListener('click', () => hideModal('loginModal'));
+                document.getElementById('closeSignupModal').addEventListener('click', () => hideModal('signupModal'));
+                document.getElementById('closeAssessmentModal').addEventListener('click', () => hideModal('assessmentModal'));
+                document.getElementById('closeResultsModal').addEventListener('click', () => hideModal('resultsModal'));
+
+                // Modal switching
+                document.getElementById('switchToSignup').addEventListener('click', switchToSignup);
+                document.getElementById('switchToLogin').addEventListener('click', switchToLogin);
+
+                // Dashboard actions
+                document.getElementById('newAssessmentBtn').addEventListener('click', () => showModal('assessmentModal'));
+                document.getElementById('openChatBtn').addEventListener('click', openChat);
+
+                // Forms
+                document.getElementById('loginForm').addEventListener('submit', handleLogin);
+                document.getElementById('signupForm').addEventListener('submit', handleSignup);
+                document.getElementById('assessmentForm').addEventListener('submit', handleAssessment);
+
+                // Chat
+                document.getElementById('sendMessage').addEventListener('click', sendChatMessage);
+                document.getElementById('chatInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') sendChatMessage();
+                });
+                document.getElementById('closeChat').addEventListener('click', closeChat);
+                document.getElementById('minimizeChat').addEventListener('click', closeChat);
+
+                // Results actions
+                document.getElementById('chatAboutResults').addEventListener('click', () => {
+                    hideModal('resultsModal');
+                    openChat();
+                    addChatMessage('ai', 'I see you just completed an assessment! Based on your results, would you like me to explain anything specific about your risk level or recommendations?');
+                });
+            }
+
+            // Authentication functions
+            function handleLogin(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const credentials = {
+                    username: formData.get('username'),
+                    password: formData.get('password')
+                };
+
+                // TODO: Implement actual authentication logic
+                // Simulate successful login
+                setTimeout(() => {
+                    currentUser = {
+                        id: 1,
+                        name: 'John Doe',
+                        username: credentials.username,
+                        email: 'john@example.com'
+                    };
+                    isAuthenticated = true;
+                    hideModal('loginModal');
+                    updateUIBasedOnAuth();
+                    showNotification('Welcome back!', 'success');
+                }, 500);
+            }
+
+            function handleSignup(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const userData = {
+                    name: formData.get('name'),
+                    email: formData.get('email'),
+                    username: formData.get('username'),
+                    password: formData.get('password')
+                };
+
+                // TODO: Implement actual registration logic with duplicate checking
+                // Simulate successful registration
+                setTimeout(() => {
+                    currentUser = {
+                        id: Date.now(),
+                        name: userData.name,
+                        username: userData.username,
+                        email: userData.email
+                    };
+                    isAuthenticated = true;
+                    hideModal('signupModal');
+                    updateUIBasedOnAuth();
+                    showNotification('Account created successfully!', 'success');
+                }, 500);
+            }
+
+            // Assessment functions
+            function handleAssessment(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const assessmentData = {
+                    age: parseInt(formData.get('age')),
+                    bmi: parseFloat(formData.get('bmi')),
+                    glucose: parseInt(formData.get('glucose')),
+                    insulin: parseFloat(formData.get('insulin')),
+                    timestamp: new Date().toISOString()
+                };
+
+                // TODO: Implement actual ML prediction model
+                // Simulate risk calculation
+                const riskScore = calculateRiskScore(assessmentData);
+                const result = {
+                    ...assessmentData,
+                    riskScore: riskScore,
+                    riskLevel: getRiskLevel(riskScore),
+                    recommendations: generateRecommendations(assessmentData, riskScore)
+                };
+
+                // Store assessment
+                assessmentHistory.push(result);
+                
+                hideModal('assessmentModal');
+                showAssessmentResults(result);
+            }
+
+            function calculateRiskScore(data) {
+                // Simplified risk calculation
+                let score = 0;
+                
+                // Age factor
+                if (data.age > 45) score += 20;
+                else if (data.age > 35) score += 10;
+                
+                // BMI factor
+                if (data.bmi > 30) score += 25;
+                else if (data.bmi > 25) score += 15;
+                
+                // Glucose factor
+                if (data.glucose > 125) score += 30;
+                else if (data.glucose > 100) score += 15;
+                
+                // Insulin factor
+                if (data.insulin > 25) score += 15;
+                else if (data.insulin > 15) score += 5;
+                
+                return Math.min(score, 100);
+            }
+
+            function getRiskLevel(score) {
+                if (score < 30) return 'Low';
+                else if (score < 60) return 'Medium';
+                else return 'High';
+            }
+
+            function generateRecommendations(data, score) {
+                const recommendations = [];
+                
+                if (data.bmi > 25) {
+                    recommendations.push('Consider a balanced diet and regular exercise to maintain a healthy weight.');
+                }
+                if (data.glucose > 100) {
+                    recommendations.push('Monitor your blood sugar levels and consider reducing refined sugar intake.');
+                }
+                if (score > 30) {
+                    recommendations.push('Regular health check-ups with your healthcare provider are recommended.');
+                }
+                
+                recommendations.push('Maintain a balanced diet rich in whole grains, vegetables, and lean proteins.');
+                recommendations.push('Engage in at least 150 minutes of moderate physical activity per week.');
+                
+                return recommendations;
+            }
+
+            function showAssessmentResults(result) {
+                // Update result display
+                document.getElementById('riskScore').textContent = result.riskScore + '%';
+                document.getElementById('riskLevel').textContent = result.riskLevel + ' Risk';
+                document.getElementById('resultAge').textContent = result.age;
+                document.getElementById('resultBMI').textContent = result.bmi;
+                document.getElementById('resultGlucose').textContent = result.glucose;
+                document.getElementById('resultInsulin').textContent = result.insulin;
+
+                // Update progress circle
+                const circle = document.getElementById('riskCircle');
+                const circumference = 2 * Math.PI * 40;
+                const offset = circumference - (result.riskScore / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+                
+                // Set risk level styling
+                circle.classList.remove('risk-low', 'risk-medium', 'risk-high');
+                if (result.riskLevel === 'Low') {
+                    circle.classList.add('risk-low');
+                    document.getElementById('riskLevel').className = 'text-3xl font-bold text-secondary mb-2';
+                } else if (result.riskLevel === 'Medium') {
+                    circle.classList.add('risk-medium');
+                    document.getElementById('riskLevel').className = 'text-3xl font-bold text-chart-4 mb-2';
+                } else {
+                    circle.classList.add('risk-high');
+                    document.getElementById('riskLevel').className = 'text-3xl font-bold text-destructive mb-2';
+                }
+
+                // Update recommendations
+                const recommendationsContainer = document.getElementById('recommendations');
+                recommendationsContainer.innerHTML = result.recommendations.map(rec => `
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-lightbulb text-accent mt-1"></i>
+                        <p class="text-muted-foreground">${rec}</p>
+                    </div>
+                `).join('');
+
+                showModal('resultsModal');
+            }
+
+            // Chat functions
+            function openChat() {
+                elements.chatInterface.classList.remove('hidden');
+                if (chatMessages.length === 0) {
+                    // Add welcome message for new users
+                    addChatMessage('ai', 'Hello! I\'m here to help you with any diabetes-related questions. Feel free to ask about symptoms, prevention, diet recommendations, or anything else!');
+                }
+            }
+
+            function closeChat() {
+                elements.chatInterface.classList.add('hidden');
+            }
+
+            function sendChatMessage() {
+                const input = elements.chatInput;
+                const message = input.value.trim();
+                if (!message) return;
+
+                addChatMessage('user', message);
+                input.value = '';
+
+                // Simulate AI response
+                setTimeout(() => {
+                    const response = generateChatResponse(message);
+                    addChatMessage('ai', response);
+                }, 1000);
+            }
+
+            function addChatMessage(sender, message) {
+                const messageDiv = document.createElement('div');
+                
+                if (sender === 'user') {
+                    messageDiv.innerHTML = `
+                        <div class="flex items-start space-x-3 justify-end">
+                            <div class="chat-bubble-user max-w-[80%] p-3 rounded-lg rounded-tr-none">
+                                <p class="text-sm">${message}</p>
+                            </div>
+                            <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-user text-muted-foreground text-sm"></i>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    messageDiv.innerHTML = `
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-robot text-primary text-sm"></i>
+                            </div>
+                            <div class="chat-bubble-ai max-w-[80%] p-3 rounded-lg rounded-tl-none">
+                                <p class="text-sm">${message}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                elements.chatMessages.appendChild(messageDiv);
+                elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+                
+                chatMessages.push({ sender, message, timestamp: new Date() });
+            }
+
+            function generateChatResponse(userMessage) {
+                const message = userMessage.toLowerCase();
+                
+                // Comprehensive diabetes knowledge base
+                if (message.includes('symptom') || message.includes('signs')) {
+                    return 'Common diabetes symptoms include frequent urination, increased thirst, unexplained weight loss, fatigue, blurred vision, slow-healing wounds, and frequent infections. If you experience multiple symptoms, consult a healthcare provider for proper testing.';
+                }
+                
+                if (message.includes('diet') || message.includes('food') || message.includes('eat')) {
+                    return 'For diabetes prevention, focus on: whole grains, vegetables, lean proteins, healthy fats like nuts and olive oil. Limit refined sugars, processed foods, and sugary drinks. Consider portion control and regular meal timing. A Mediterranean-style diet is often recommended.';
+                }
+                
+                if (message.includes('exercise') || message.includes('physical activity')) {
+                    return 'Regular exercise helps prevent diabetes by improving insulin sensitivity. Aim for 150 minutes of moderate aerobic activity weekly, plus strength training twice a week. Good options include brisk walking, swimming, cycling, and resistance exercises.';
+                }
+                
+                if (message.includes('risk factor') || message.includes('causes')) {
+                    return 'Diabetes risk factors include: family history, age over 45, obesity, physical inactivity, high blood pressure, abnormal cholesterol levels, history of gestational diabetes, and certain ethnicities. Some factors can be modified through lifestyle changes.';
+                }
+                
+                if (message.includes('prevention') || message.includes('prevent')) {
+                    return 'To prevent type 2 diabetes: maintain healthy weight, stay physically active, eat a balanced diet, limit sugary drinks, don\'t smoke, limit alcohol, manage stress, get adequate sleep, and have regular health screenings.';
+                }
+                
+                if (message.includes('blood sugar') || message.includes('glucose')) {
+                    return 'Normal blood glucose levels: Fasting: 70-100 mg/dL, 2 hours after eating: less than 140 mg/dL. Pre-diabetes: Fasting 100-125 mg/dL. Diabetes: Fasting 126+ mg/dL or random 200+ mg/dL. Regular monitoring is important for those at risk.';
+                }
+                
+                if (message.includes('type 1') || message.includes('type 2')) {
+                    return 'Type 1 diabetes is autoimmune, usually diagnosed in childhood, requires insulin. Type 2 is more common, often develops in adults, linked to lifestyle factors, can often be managed with diet, exercise, and medication. Type 2 is largely preventable.';
+                }
+                
+                if (message.includes('complication')) {
+                    return 'Diabetes complications can include heart disease, stroke, kidney disease, eye problems, nerve damage, and foot problems. However, good blood sugar control, regular medical care, and healthy lifestyle choices can significantly reduce these risks.';
+                }
+                
+                // Default response
+                return 'I\'m here to help with diabetes-related questions! You can ask me about symptoms, prevention, diet recommendations, exercise, risk factors, blood sugar levels, or any other diabetes topics. What would you like to know more about?';
+            }
+
+            // UI utility functions
+            function showModal(modalId) {
+                document.getElementById(modalId).classList.remove('hidden');
+                document.getElementById(modalId).classList.add('flex');
+            }
+
+            function hideModal(modalId) {
+                document.getElementById(modalId).classList.add('hidden');
+                document.getElementById(modalId).classList.remove('flex');
+            }
+
+            function switchToSignup() {
+                hideModal('loginModal');
+                showModal('signupModal');
+            }
+
+            function switchToLogin() {
+                hideModal('signupModal');
+                showModal('loginModal');
+            }
+
+            function updateUIBasedOnAuth() {
+                if (isAuthenticated) {
+                    elements.landingPage.classList.add('hidden');
+                    elements.userDashboard.classList.remove('hidden');
+                    
+                    // Update user name in dashboard
+                    const userNameElement = document.querySelector('[data-bind="user.name"]');
+                    if (userNameElement && currentUser) {
+                        userNameElement.textContent = currentUser.name;
+                    }
+                } else {
+                    elements.landingPage.classList.remove('hidden');
+                    elements.userDashboard.classList.add('hidden');
+                }
+            }
+
+            function showNotification(message, type = 'info') {
+                // TODO: Implement notification system
+                console.log(`${type.toUpperCase()}: ${message}`);
+            }
+
+            // Initialize the application
+            initializeApp();
+        })();
+    </script>
+</body>
+</html>

@@ -1,238 +1,107 @@
-import { users, assessments, chatSessions, chatMessages, type User, type InsertUser, type Assessment, type InsertAssessment, type ChatSession, type InsertChatSession, type ChatMessage, type InsertChatMessage } from "@shared/schema";
-import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+// storage.ts
+import mysql from "mysql2/promise";
 import session from "express-session";
-import connectPg from "connect-pg-simple";
-import { pool } from "./db";
-import MemoryStore from "memorystore";
+import MySQLStoreImport from "express-mysql-session";
 
-const PostgresSessionStore = connectPg(session);
-const MemorySessionStore = MemoryStore(session);
+// --------------------------
+// MySQL Connection
+// --------------------------
+export const db = mysql.createPool({
+  host: process.env.DB_HOST || "localhost",
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_NAME || "carebot",
+});
 
-export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-  
-  createAssessment(assessment: InsertAssessment & { userId: string; riskScore: number; riskLevel: string; recommendations: string[] }): Promise<Assessment>;
-  getUserAssessments(userId: string): Promise<Assessment[]>;
-  getLatestAssessment(userId: string): Promise<Assessment | undefined>;
-  
-  createChatSession(session: InsertChatSession & { userId: string }): Promise<ChatSession>;
-  getUserChatSessions(userId: string): Promise<ChatSession[]>;
-  getChatSession(sessionId: string): Promise<ChatSession | undefined>;
-  
-  createChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
-  getSessionMessages(sessionId: string): Promise<ChatMessage[]>;
-  
-  sessionStore: any;
+// --------------------------
+// Session store
+// --------------------------
+const MySQLStore = MySQLStoreImport(session);
+
+export const sessionStore = new MySQLStore({
+  expiration: 1000 * 60 * 60 * 24 * 7, // 1 week
+  endConnectionOnClose: true,
+  createDatabaseTable: true,
+}, db as any);
+
+// --------------------------
+// User functions
+// --------------------------
+export async function getUser(id: number) {
+  const [rows] = await db.query("SELECT * FROM users WHERE id = ?", [id]);
+  return (rows as any[])[0];
 }
 
-export class DatabaseStorage implements IStorage {
-  public sessionStore: any;
-
-  constructor() {
-    this.sessionStore = new PostgresSessionStore({ 
-      pool, 
-      createTableIfMissing: true 
-    });
-  }
-
-  async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user || undefined;
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user || undefined;
-  }
-
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user || undefined;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(insertUser)
-      .returning();
-    return user;
-  }
-
-  async createAssessment(assessment: InsertAssessment & { userId: string; riskScore: number; riskLevel: string; recommendations: string[] }): Promise<Assessment> {
-    const [newAssessment] = await db
-      .insert(assessments)
-      .values(assessment)
-      .returning();
-    return newAssessment;
-  }
-
-  async getUserAssessments(userId: string): Promise<Assessment[]> {
-    return await db
-      .select()
-      .from(assessments)
-      .where(eq(assessments.userId, userId))
-      .orderBy(desc(assessments.createdAt));
-  }
-
-  async getLatestAssessment(userId: string): Promise<Assessment | undefined> {
-    const [latest] = await db
-      .select()
-      .from(assessments)
-      .where(eq(assessments.userId, userId))
-      .orderBy(desc(assessments.createdAt))
-      .limit(1);
-    return latest || undefined;
-  }
-
-  async createChatSession(session: InsertChatSession & { userId: string }): Promise<ChatSession> {
-    const [newSession] = await db
-      .insert(chatSessions)
-      .values(session)
-      .returning();
-    return newSession;
-  }
-
-  async getUserChatSessions(userId: string): Promise<ChatSession[]> {
-    return await db
-      .select()
-      .from(chatSessions)
-      .where(eq(chatSessions.userId, userId))
-      .orderBy(desc(chatSessions.createdAt));
-  }
-
-  async getChatSession(sessionId: string): Promise<ChatSession | undefined> {
-    const [session] = await db
-      .select()
-      .from(chatSessions)
-      .where(eq(chatSessions.id, sessionId));
-    return session || undefined;
-  }
-
-  async createChatMessage(message: InsertChatMessage): Promise<ChatMessage> {
-    const [newMessage] = await db
-      .insert(chatMessages)
-      .values(message)
-      .returning();
-    return newMessage;
-  }
-
-  async getSessionMessages(sessionId: string): Promise<ChatMessage[]> {
-    return await db
-      .select()
-      .from(chatMessages)
-      .where(eq(chatMessages.sessionId, sessionId))
-      .orderBy(chatMessages.createdAt);
-  }
+export async function getUserByUsername(username: string) {
+  const [rows] = await db.query("SELECT * FROM users WHERE username = ?", [username]);
+  return (rows as any[])[0];
 }
 
-// In-memory storage implementation (no database required)
-export class MemStorage implements IStorage {
-  private users: Map<string, User> = new Map();
-  private usersByUsername: Map<string, User> = new Map();
-  private assessments: Map<string, Assessment> = new Map();
-  private chatSessionsMap: Map<string, ChatSession> = new Map();
-  private chatMessagesMap: Map<string, ChatMessage> = new Map();
-  public sessionStore: any;
-
-  constructor() {
-    this.sessionStore = new MemorySessionStore({
-      checkPeriod: 86400000 // prune expired entries every 24h
-    });
-  }
-
-  private generateId(): string {
-    return Math.random().toString(36).substring(2) + Date.now().toString(36);
-  }
-
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return this.usersByUsername.get(username.toLowerCase());
-  }
-
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    return undefined; // Email not used in current schema
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const user: User = {
-      id: this.generateId(),
-      username: insertUser.username,
-      email: insertUser.email,
-      name: insertUser.name,
-      password: insertUser.password,
-      createdAt: new Date(),
-    };
-    this.users.set(user.id, user);
-    this.usersByUsername.set(user.username.toLowerCase(), user);
-    return user;
-  }
-
-  async createAssessment(assessment: InsertAssessment & { userId: string; riskScore: number; riskLevel: string; recommendations: string[] }): Promise<Assessment> {
-    const newAssessment: Assessment = {
-      id: this.generateId(),
-      ...assessment,
-      createdAt: new Date(),
-    };
-    this.assessments.set(newAssessment.id, newAssessment);
-    return newAssessment;
-  }
-
-  async getUserAssessments(userId: string): Promise<Assessment[]> {
-    return Array.from(this.assessments.values())
-      .filter(a => a.userId === userId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  }
-
-  async getLatestAssessment(userId: string): Promise<Assessment | undefined> {
-    const userAssessments = await this.getUserAssessments(userId);
-    return userAssessments[0];
-  }
-
-  async createChatSession(session: InsertChatSession & { userId: string }): Promise<ChatSession> {
-    const newSession: ChatSession = {
-      id: this.generateId(),
-      ...session,
-      createdAt: new Date(),
-    };
-    this.chatSessionsMap.set(newSession.id, newSession);
-    return newSession;
-  }
-
-  async getUserChatSessions(userId: string): Promise<ChatSession[]> {
-    return Array.from(this.chatSessionsMap.values())
-      .filter(s => s.userId === userId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  }
-
-  async getChatSession(sessionId: string): Promise<ChatSession | undefined> {
-    return this.chatSessionsMap.get(sessionId);
-  }
-
-  async createChatMessage(message: InsertChatMessage & { sessionId: string }): Promise<ChatMessage> {
-    const newMessage: ChatMessage = {
-      id: this.generateId(),
-      sessionId: message.sessionId,
-      sender: message.sender,
-      message: message.message,
-      createdAt: new Date(),
-    };
-    this.chatMessagesMap.set(newMessage.id, newMessage);
-    return newMessage;
-  }
-
-  async getSessionMessages(sessionId: string): Promise<ChatMessage[]> {
-    return Array.from(this.chatMessagesMap.values())
-      .filter(m => m.sessionId === sessionId)
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  }
+export async function getUserByEmail(email: string) {
+  const [rows] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
+  return (rows as any[])[0];
 }
 
-// Use in-memory storage to avoid database issues
-export const storage = new MemStorage();
+export async function createUser(user: { username: string; name: string; email: string; password: string }) {
+  const { username, name, email, password } = user;
+  const [result] = await db.query(
+    "INSERT INTO users (username, name, email, password) VALUES (?, ?, ?, ?)",
+    [username, name, email, password]
+  );
+  const insertId = (result as any).insertId;
+  return getUser(insertId);
+}
+
+// --------------------------
+// Assessment functions
+// --------------------------
+export async function createAssessment(assessment: {
+  user_id: number;
+  age: number;
+  bmi: number;
+  glucose: number;
+  insulin: number;
+  risk_score: number;
+  risk_level: string;
+  recommendations?: string;
+  score?: number;
+}) {
+  const { user_id, age, bmi, glucose, insulin, risk_score, risk_level, recommendations = "", score = 0 } = assessment;
+  const [result] = await db.query(
+    `INSERT INTO assessments 
+     (user_id, age, bmi, glucose, insulin, risk_score, risk_level, recommendations, score)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [user_id, age, bmi, glucose, insulin, risk_score, risk_level, recommendations, score]
+  );
+  const insertId = (result as any).insertId;
+  const [rows] = await db.query("SELECT * FROM assessments WHERE id = ?", [insertId]);
+  return (rows as any[])[0];
+}
+
+export async function getAssessmentsByUser(user_id: number) {
+  const [rows] = await db.query("SELECT * FROM assessments WHERE user_id = ?", [user_id]);
+  return rows as any[];
+}
+
+export async function getLatestAssessment(user_id: number) {
+  const [rows] = await db.query(
+    "SELECT * FROM assessments WHERE user_id = ? ORDER BY created_at DESC LIMIT 1",
+    [user_id]
+  );
+  return (rows as any[])[0];
+}
+
+// --------------------------
+// Export as a single object
+// --------------------------
+export const storage = {
+  db,
+  sessionStore,
+  getUser,
+  getUserByUsername,
+  getUserByEmail,
+  createUser,
+  createAssessment,
+  getAssessmentsByUser,
+  getLatestAssessment,
+};
